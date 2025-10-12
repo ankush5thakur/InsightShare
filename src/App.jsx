@@ -1,26 +1,49 @@
-import { useState, useEffect } from 'react';
-import { Routes, Route, Link, useNavigate } from 'react-router-dom';
-import { HomePage } from './components/HomePage.jsx';
-import { SubmitReview } from './components/SubmitReview.jsx';
-import { ReviewDetails } from './components/ReviewDetails.jsx';
-import { NetflixSplash } from './components/NetflixSplash.jsx';
-import { Login } from './components/Login.jsx';
-import { Signup } from './components/Signup.jsx';
-import { ProtectedRoute } from './components/ProtectedRoute.jsx';
-import authService from './services/authService.js';
-import apiService from './services/apiService.js';
+import { useState, useEffect } from "react";
+import { Routes, Route, Link, useNavigate } from "react-router-dom";
+import { HomePage } from "./components/HomePage.jsx";
+import { SubmitReview } from "./components/SubmitReview.jsx";
+import { ReviewDetails } from "./components/ReviewDetails.jsx";
+import { NetflixSplash } from "./components/NetflixSplash.jsx";
+import { Login } from "./components/Login.jsx";
+import { Signup } from "./components/Signup.jsx";
+import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
+import { AdminDashboard } from "./components/AdminDashboard.jsx";
+import authService from "./services/authService.js";
+import apiService from "./services/apiService.js";
 
 function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
-
-  // Load user data on mount
+  const isAdmin = authService.isAdmin();
+  // Load user data on mount and listen for authentication changes
   useEffect(() => {
     const userData = authService.getUser();
     if (userData) {
       setUser(userData);
     }
+
+    // Listen for storage changes (when auth data is updated)
+    const handleStorageChange = (e) => {
+      if (e.key === "user_data") {
+        const newUserData = e.newValue ? JSON.parse(e.newValue) : null;
+        setUser(newUserData);
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    // Custom event for same-tab auth changes
+    const handleAuthChange = (e) => {
+      setUser(e.detail);
+    };
+
+    window.addEventListener("authStateChanged", handleAuthChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("authStateChanged", handleAuthChange);
+    };
   }, []);
 
   const handleSplashComplete = () => {
@@ -29,14 +52,14 @@ function App() {
 
   const handleLogout = () => {
     apiService.logout();
-    setUser(null);
-    navigate('/');
+    // No need to manually set user to null as the authStateChanged event will handle it
+    navigate("/");
   };
 
   if (showSplash) {
     return <NetflixSplash onAnimationComplete={handleSplashComplete} />;
   }
-  
+
   return (
     <div className="min-h-screen bg-black">
       {/* Netflix-style Navigation */}
@@ -44,28 +67,45 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <Link to="/" className="text-3xl font-bold text-red-600 hover:text-red-500 transition-colors">
+              <Link
+                to="/"
+                className={`text-3xl font-bold transition-colors ${
+                  isAdmin
+                    ? "text-green-600 hover:text-green-500"
+                    : "text-red-600 hover:text-red-500"
+                }`}
+              >
                 StudentsPark
               </Link>
-              <span className="text-white text-xs ml-2 bg-gray-800 px-2 py-1 rounded">EPISODES</span>
+              {!isAdmin ? (
+                ""
+              ) : (
+                <span className="text-white text-xs ml-2 bg-red-600 px-2 py-1 rounded">
+                  ADMIN
+                </span>
+              )}
             </div>
             <div className="flex items-center space-x-4">
-              <Link 
-                to="/" 
+              <Link
+                to="/"
                 className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
               >
-                🏠 Browse
+                Search
               </Link>
-              
+
               {user ? (
                 <>
-                  <Link 
-                    to="/submit" 
-                    className="bg-red-600 text-white hover:bg-red-700 px-6 py-2 rounded-md text-sm font-bold transition-colors"
+                  <Link
+                    to="/submit"
+                    className={` text-white ${
+                      isAdmin
+                        ? "bg-green-600 hover:bg-green-500"
+                        : "bg-red-600 hover:bg-red-500"
+                    } px-6 py-2 rounded-md text-sm font-bold transition-colors`}
                   >
                     ➕ Add Episode
                   </Link>
-                  
+
                   {/* User Profile Dropdown */}
                   <div className="relative group">
                     <button className="flex items-center space-x-2 text-gray-300 hover:text-white transition-colors">
@@ -74,7 +114,7 @@ function App() {
                       </div>
                       <span className="text-sm">{user.name}</span>
                     </button>
-                    
+
                     {/* Dropdown Menu */}
                     <div className="absolute right-0 mt-2 w-48 bg-gray-900 rounded-md shadow-lg border border-gray-700 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
                       <div className="py-1">
@@ -82,8 +122,17 @@ function App() {
                           {user.email}
                         </div>
                         <div className="px-4 py-2 text-xs text-gray-400">
-                          Role: <span className="text-red-500">{user.role}</span>
+                          Role:{" "}
+                          <span className="text-red-500">{user.role}</span>
                         </div>
+                        {user.role === "admin" && (
+                          <Link
+                            to="/admin"
+                            className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
+                          >
+                            ⚙️ Admin Dashboard
+                          </Link>
+                        )}
                         <button
                           onClick={handleLogout}
                           className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
@@ -96,14 +145,14 @@ function App() {
                 </>
               ) : (
                 <>
-                  <Link 
-                    to="/login" 
+                  <Link
+                    to="/login"
                     className="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors"
                   >
                     Sign In
                   </Link>
-                  <Link 
-                    to="/signup" 
+                  <Link
+                    to="/signup"
                     className="bg-red-600 text-white hover:bg-red-700 px-6 py-2 rounded-md text-sm font-bold transition-colors"
                   >
                     Sign Up
@@ -121,15 +170,23 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route 
-            path="/submit" 
+          <Route
+            path="/submit"
             element={
               <ProtectedRoute>
                 <SubmitReview />
               </ProtectedRoute>
-            } 
+            }
           />
           <Route path="/review/:id" element={<ReviewDetails />} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </main>
 
@@ -137,15 +194,22 @@ function App() {
       <footer className="bg-black border-t border-gray-800 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="text-center">
-            <div className="text-red-600 text-2xl font-bold mb-4">StudentsPark</div>
-            <p className="text-gray-400 mb-4">Your ultimate destination for placement interview stories</p>
-            <div className="flex justify-center space-x-6 text-gray-500 text-sm">
-              <span>🎬 Original Content</span>
-              <span>📚 Student Stories</span>
-              <span>🎯 Interview Prep</span>
-              <span>💼 Career Success</span>
+            <div className="text-red-600 text-2xl font-bold mb-4">
+              StudentsPark
             </div>
-            <p className="text-gray-600 text-sm mt-6">&copy; 2024 StudentsPark. Empowering students through shared experiences.</p>
+            <p className="text-gray-400 mb-4">
+              Your ultimate destination for placement interview experiences
+            </p>
+            <div className="flex justify-center space-x-6 text-gray-500 text-sm">
+              <span> Original Content</span>
+              <span> Student Stories</span>
+              <span> Interview Prep</span>
+              <span> Career Success</span>
+            </div>
+            <p className="text-gray-600 text-sm mt-6">
+              &copy; 2024 StudentsPark. Empowering students through shared
+              placement experiences.
+            </p>
           </div>
         </div>
       </footer>

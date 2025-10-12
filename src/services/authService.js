@@ -9,6 +9,9 @@ class AuthService {
   setAuthData(token, user) {
     localStorage.setItem(this.TOKEN_KEY, token);
     localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    
+    // Dispatch custom event to notify about auth state change
+    window.dispatchEvent(new CustomEvent('authStateChanged', { detail: user }));
   }
 
   // Get stored token
@@ -27,10 +30,19 @@ class AuthService {
     return !!this.getToken();
   }
 
+  // Check if user is admin
+  isAdmin() {
+    const user = this.getUser();
+    return user && user.role === 'admin';
+  }
+
   // Clear auth data (logout)
   clearAuthData() {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
+    
+    // Dispatch custom event to notify about auth state change
+    window.dispatchEvent(new CustomEvent('authStateChanged', { detail: null }));
   }
 
   // Get authorization header
