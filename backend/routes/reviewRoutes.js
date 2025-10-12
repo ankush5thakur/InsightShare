@@ -8,13 +8,20 @@ import {
   getReviewStats,
   getMyReviews,
   getUserReviews,
+<<<<<<< HEAD
 } from '../controllers/reviewController/index.js';
 import authentication from '../middleware/authentication.js';
 import authorization from '../middleware/Authorization.js';
+=======
+} from "../controllers/reviewController/index.js";
+import authentication from "../middleware/authentication.js";
+// import authorization from '../middleware/Authorization.js';
+>>>>>>> cc478c75ea111a4eb975341607bc69a5f78413f9
 
 const reviewRouter = Router();
 
 // Public routes (specific routes before parameterized ones)
+<<<<<<< HEAD
 reviewRouter.get('/', getAllReviews);
 reviewRouter.get('/stats', getReviewStats);
 reviewRouter.get('/user/:userId', getUserReviews); // Get reviews by specific user
@@ -27,5 +34,19 @@ reviewRouter.delete('/:id', authentication, deleteReview);
 
 // Public route - must come after other specific routes to avoid conflicts
 reviewRouter.get('/:id', getReviewById);
+=======
+reviewRouter.get("/", getAllReviews);
+reviewRouter.get("/stats", getReviewStats);
+reviewRouter.get("/user/:userId", getUserReviews); // Get reviews by specific user
+
+// Protected routes (require authentication)
+reviewRouter.get("/me", authentication, getMyReviews); // Get logged-in user's reviews
+reviewRouter.post("/", authentication, createReview);
+reviewRouter.put("/:id", authentication, updateReview);
+reviewRouter.delete("/:id", authentication, deleteReview);
+
+// Public route - must come after other specific routes to avoid conflicts
+reviewRouter.get("/:id", getReviewById);
+>>>>>>> cc478c75ea111a4eb975341607bc69a5f78413f9
 
 export default reviewRouter;
