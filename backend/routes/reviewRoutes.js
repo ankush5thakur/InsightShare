@@ -9,7 +9,7 @@ import {
   getMyReviews,
   getUserReviews,
 } from "../controllers/reviewController/index.js";
-import authentication from "../middleware/authentication.js";
+import authentication from "../middleware/Authentication.js";
 import authorization from '../middleware/Authorization.js';
 
 const reviewRouter = Router();
