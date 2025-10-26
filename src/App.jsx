@@ -3,7 +3,6 @@ import { Routes, Route, Link, useNavigate } from "react-router-dom";
 import { HomePage } from "./components/HomePage.jsx";
 import { SubmitReview } from "./components/SubmitReview.jsx";
 import { ReviewDetails } from "./components/ReviewDetails.jsx";
-import { NetflixSplash } from "./components/NetflixSplash.jsx";
 import { Login } from "./components/Login.jsx";
 import { Signup } from "./components/Signup.jsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.jsx";
@@ -12,32 +11,28 @@ import authService from "./services/authService.js";
 import apiService from "./services/apiService.js";
 
 function App() {
-  const [showSplash, setShowSplash] = useState(true);
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
   const isAdmin = authService.isAdmin();
+
   // Load user data on mount and listen for authentication changes
   useEffect(() => {
     const userData = authService.getUser();
-    if (userData) {
-      setUser(userData);
-    }
+    if (userData) setUser(userData);
 
     // Listen for storage changes (when auth data is updated)
     const handleStorageChange = (e) => {
       if (e.key === "user_data") {
-        const newUserData = e.newValue ? JSON.parse(e.newValue) : null;
-        setUser(newUserData);
+        setUser(e.newValue ? JSON.parse(e.newValue) : null);
       }
     };
-
-    window.addEventListener("storage", handleStorageChange);
 
     // Custom event for same-tab auth changes
     const handleAuthChange = (e) => {
       setUser(e.detail);
     };
 
+    window.addEventListener("storage", handleStorageChange);
     window.addEventListener("authStateChanged", handleAuthChange);
 
     return () => {
@@ -46,19 +41,10 @@ function App() {
     };
   }, []);
 
-  const handleSplashComplete = () => {
-    setShowSplash(false);
-  };
-
   const handleLogout = () => {
     apiService.logout();
-    // No need to manually set user to null as the authStateChanged event will handle it
     navigate("/");
   };
-
-  if (showSplash) {
-    return <NetflixSplash onAnimationComplete={handleSplashComplete} />;
-  }
 
   return (
     <div className="min-h-screen bg-black">
@@ -77,9 +63,7 @@ function App() {
               >
                 StudentsPark
               </Link>
-              {!isAdmin ? (
-                ""
-              ) : (
+              {isAdmin && (
                 <span className="text-white text-xs ml-2 bg-red-600 px-2 py-1 rounded">
                   ADMIN
                 </span>

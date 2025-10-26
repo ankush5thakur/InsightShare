@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import authService from "../services/authService.js";
 import apiService from "../services/apiService.js";
+// For Heroicons (outline stars)
+import { HiStar } from "react-icons/hi";
 
 export function ReviewCard({ review, onReviewDeleted }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -96,7 +98,7 @@ export function ReviewCard({ review, onReviewDeleted }) {
           : " hover:border-red-500 netflix-card-hover "
       }transition-all duration-300 group`}
     >
-      {/* Netflix-style Header */}
+      {}
       <div className="flex justify-between items-start mb-4">
         <div>
           <div className="flex items-center gap-2 mb-2">
@@ -135,11 +137,8 @@ export function ReviewCard({ review, onReviewDeleted }) {
         </div>
       </div>
 
-      {/* Experience Type and Result */}
+      {}
       <div className="flex gap-2 mb-4">
-        <span className="inline-block bg-gray-800 text-blue-400 px-3 py-1 rounded-full text-sm font-medium border border-blue-500">
-          {review.experienceType}
-        </span>
         <span
           className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${getDifficultyColor(
             review.difficulty
@@ -201,22 +200,17 @@ export function ReviewCard({ review, onReviewDeleted }) {
 
       {/* Key Topics */}
       <div className="mb-4">
-        <p className="text-sm font-medium text-gray-300 mb-2"> Key Topics:</p>
+        <p className="text-sm font-medium text-gray-300 mb-2">Key Topics:</p>
         <div className="flex flex-wrap gap-1">
-          {review.oaExperience?.topics.slice(0, 2).map((topic, index) => (
-            <span
-              key={index}
-              className="bg-purple-900 text-purple-300 px-2 py-1 rounded text-xs border border-purple-500"
-            >
-              {topic}
-            </span>
-          ))}
-          {review.interviewExperience?.rounds[0]?.topics
-            .slice(0, 2)
+          {[
+            ...(review.oaExperience?.topics || []),
+            ...(review.interviewExperience?.rounds?.[0]?.topics || []),
+          ]
+            .slice(0, 4) // optional: limit total topics displayed
             .map((topic, index) => (
               <span
                 key={index}
-                className="bg-orange-900 text-orange-300 px-2 py-1 rounded text-xs border border-orange-500"
+                className="bg-gray-800 text-gray-200 px-2 py-1 rounded text-xs border border-gray-600"
               >
                 {topic}
               </span>
@@ -226,36 +220,29 @@ export function ReviewCard({ review, onReviewDeleted }) {
 
       {/* Rating breakdown - Netflix style */}
       <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
-        <div className="flex justify-between bg-gray-800 px-3 py-2 rounded border border-gray-700">
-          <span className="text-gray-400">Process:</span>
-          <span className="font-medium text-white">
-            {review.rating.processClarity}⭐
-          </span>
-        </div>
-        <div className="flex justify-between bg-gray-800 px-3 py-2 rounded border border-gray-700">
-          <span className="text-gray-400">Difficulty:</span>
-          <span className="font-medium text-white">
-            {review.rating.difficultyRating}⭐
-          </span>
-        </div>
-        <div className="flex justify-between bg-gray-800 px-3 py-2 rounded border border-gray-700">
-          <span className="text-gray-400">Behavior:</span>
-          <span className="font-medium text-white">
-            {review.rating.interviewerBehavior}⭐
-          </span>
-        </div>
-        <div className="flex justify-between bg-gray-800 px-3 py-2 rounded border border-gray-700">
-          <span className="text-gray-400">Recommend:</span>
-          <span className="font-medium text-white">
-            {review.rating.wouldRecommend}⭐
-          </span>
-        </div>
+        {[
+          { label: "Process", value: review.rating.processClarity },
+          { label: "Difficulty", value: review.rating.difficultyRating },
+          { label: "Behavior", value: review.rating.interviewerBehavior },
+          { label: "Recommend", value: review.rating.wouldRecommend },
+        ].map((item, index) => (
+          <div
+            key={index}
+            className="flex justify-between bg-gray-800 px-3 py-2 rounded border border-gray-700"
+          >
+            <span className="text-gray-400">{item.label}:</span>
+            <span className="font-medium text-white flex items-center space-x-1">
+              <span>{item.value}</span>
+              <HiStar className="text-yellow-400 w-4 h-4" />
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* Experience preview */}
       <div className="mb-4 bg-gray-800 p-4 rounded-lg border border-gray-700">
         <p className="text-gray-300 line-clamp-2 leading-relaxed">
-          <span className="font-medium text-red-400"> Synopsis: </span>
+          <span className="font-medium text-red-400"> Description: </span>
           {review.overallExperience.length > 120
             ? `${review.overallExperience.substring(0, 120)}...`
             : review.overallExperience}
@@ -282,9 +269,9 @@ export function ReviewCard({ review, onReviewDeleted }) {
       {/* Footer */}
       <div className="flex justify-between items-center pt-4 border-t border-gray-700">
         <div className="text-sm text-gray-400">
-          <p className="text-gray-300">🎓 {review.reviewerInfo.college}</p>
+          <p className="text-gray-300"> {review.reviewerInfo.college}</p>
           <p className="text-gray-400">
-            {review.reviewerInfo.degree} • Class of{" "}
+            {review.reviewerInfo.degree} || Class of{" "}
             {review.reviewerInfo.passingYear}
           </p>
         </div>

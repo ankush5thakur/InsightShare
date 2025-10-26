@@ -1,55 +1,33 @@
-import apiService from './apiService.js';
+// AIService.js
+import apiService from "./apiService.js";
 
-class AIService {
-  /**
-   * Generate AI summary for a company
-   * @param {string} companyName - Name of the company
-   * @returns {Promise} - Company summary data
-   */
-  async getCompanySummary(companyName) {
-    try {
-      const response = await apiService.request(`/ai/company/${encodeURIComponent(companyName)}/summary`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching company summary:', error);
-      throw error;
-    }
+const fetchData = async (url) => {
+  try {
+    const res = await apiService.request(url);
+    return res.data;
+  } catch (err) {
+    console.error("AIService error:", err);
+    throw err;
   }
+};
 
-  /**
-   * Get detailed company insights
-   * @param {string} companyName - Name of the company
-   * @returns {Promise} - Company insights data
-   */
-  async getCompanyInsights(companyName) {
-    try {
-      const response = await apiService.request(`/ai/company/${encodeURIComponent(companyName)}/insights`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching company insights:', error);
-      throw error;
-    }
-  }
+const getCompanySummary = (company) =>
+  fetchData(`/ai/company/${encodeURIComponent(company)}/summary`);
 
-  /**
-   * Generate preparation tips for a specific role at a company
-   * @param {string} companyName - Name of the company
-   * @param {string} jobRole - Job role/position
-   * @returns {Promise} - Preparation tips data
-   */
-  async getPreparationTips(companyName, jobRole) {
-    try {
-      const response = await apiService.request(
-        `/ai/company/${encodeURIComponent(companyName)}/role/${encodeURIComponent(jobRole)}/tips`
-      );
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching preparation tips:', error);
-      throw error;
-    }
-  }
-}
+const getCompanyInsights = (company) =>
+  fetchData(`/ai/company/${encodeURIComponent(company)}/insights`);
 
-// Create a singleton instance
-const aiService = new AIService();
-export default aiService;
+const getPreparationTips = (company, role) =>
+  fetchData(
+    `/ai/company/${encodeURIComponent(company)}/role/${encodeURIComponent(
+      role
+    )}/tips`
+  );
+
+const AIService = {
+  getCompanySummary,
+  getCompanyInsights,
+  getPreparationTips,
+};
+
+export default AIService;

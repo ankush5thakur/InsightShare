@@ -1,57 +1,65 @@
-// Authentication service for managing user auth state and operations
-class AuthService {
-  constructor() {
-    this.TOKEN_KEY = 'auth_token';
-    this.USER_KEY = 'user_data';
-  }
+// AuthService.js
 
-  // Store auth data in localStorage
-  setAuthData(token, user) {
-    localStorage.setItem(this.TOKEN_KEY, token);
-    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
-    
-    // Dispatch custom event to notify about auth state change
-    window.dispatchEvent(new CustomEvent('authStateChanged', { detail: user }));
-  }
+const TOKEN_KEY = "auth_token";
+const USER_KEY = "user_data";
 
-  // Get stored token
-  getToken() {
-    return localStorage.getItem(this.TOKEN_KEY);
-  }
+// Save token & user info
+const setAuthData = (token, user) => {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  notifyAuthChange(user);
+};
 
-  // Get stored user data
-  getUser() {
-    const userData = localStorage.getItem(this.USER_KEY);
-    return userData ? JSON.parse(userData) : null;
-  }
+// Get token
+const getToken = () => {
+  return localStorage.getItem(TOKEN_KEY);
+};
 
-  // Check if user is authenticated
-  isAuthenticated() {
-    return !!this.getToken();
-  }
+// Get user data
+const getUser = () => {
+  const user = localStorage.getItem(USER_KEY);
+  console.log(user);
+  return user ? JSON.parse(user) : null;
+};
 
-  // Check if user is admin
-  isAdmin() {
-    const user = this.getUser();
-    return user && user.role === 'admin';
-  }
+// Check login status
+const isAuthenticated = () => {
+  return !!getToken();
+};
 
-  // Clear auth data (logout)
-  clearAuthData() {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USER_KEY);
-    
-    // Dispatch custom event to notify about auth state change
-    window.dispatchEvent(new CustomEvent('authStateChanged', { detail: null }));
-  }
+// Check admin role
+const isAdmin = () => {
+  const user = getUser();
+  return user?.role === "admin";
+};
 
-  // Get authorization header
-  getAuthHeader() {
-    const token = this.getToken();
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  }
-}
+// Logout / clear data
+const clearAuthData = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  notifyAuthChange(null);
+};
 
-// Create a singleton instance
-const authService = new AuthService();
-export default authService;
+// Authorization header for API
+const getAuthHeader = () => {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+// Notify other parts of app about login/logout
+const notifyAuthChange = (user) => {
+  window.dispatchEvent(new CustomEvent("authStateChanged", { detail: user }));
+};
+
+// Export all functions as an object (similar to class instance)
+const AuthService = {
+  setAuthData,
+  getToken,
+  getUser,
+  isAuthenticated,
+  isAdmin,
+  clearAuthData,
+  getAuthHeader,
+};
+
+export default AuthService;
